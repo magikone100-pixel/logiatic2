@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Инвестору | Цифровая логистика Приморского края</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- 2GIS API -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0c15;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            padding: 28px;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        .dashboard {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #60a5fa, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: #94a3b8;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: #111827;
+            border-radius: 20px;
+            padding: 18px;
+            border: 1px solid #2d3748;
+        }
+        .kpi-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
+        }
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 6px 0;
+            color: #ffffff;
+        }
+        .kpi-sub {
+            font-size: 0.6rem;
+            color: #6b7280;
+        }
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .chart-card {
+            background: #111827;
+            border-radius: 20px;
+            padding: 18px;
+            border: 1px solid #2d3748;
+        }
+        .chart-card h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        canvas {
+            max-height: 230px;
+            width: 100%;
+        }
+        .chart-note {
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: #0f1422;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            color: #9ca3af;
+        }
+        /* Карта */
+        .map-card {
+            background: #111827;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 32px;
+            border: 1px solid #2d3748;
+        }
+        .map-card h3 {
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        #map {
+            height: 380px;
+            border-radius: 16px;
+            background: #1a1f2e;
+            z-index: 1;
+        }
+        .projects-section {
+            background: #111827;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 32px;
+            border: 1px solid #2d3748;
+        }
+        .projects-header {
+            margin-bottom: 20px;
+        }
+        .projects-header h3 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .project-card {
+            background: #0f1422;
+            border-radius: 16px;
+            padding: 16px;
+            border-left: 4px solid;
+        }
+        .project-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .project-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .project-location {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+        .project-investment {
+            font-size: 0.7rem;
+            color: #facc15;
+            margin-bottom: 6px;
+        }
+        .project-effect {
+            font-size: 0.7rem;
+            color: #4ade80;
+        }
+        .status-pilot { border-left-color: #a855f7; }
+        .status-pilot .project-status { background: rgba(168,85,247,0.2); color: #c084fc; }
+        .status-active { border-left-color: #22c55e; }
+        .status-active .project-status { background: rgba(34,197,94,0.2); color: #4ade80; }
+        .status-building { border-left-color: #f97316; }
+        .status-building .project-status { background: rgba(249,115,22,0.2); color: #fb923c; }
+        .status-mandatory { border-left-color: #3b82f6; }
+        .status-mandatory .project-status { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .status-opportunity { border-left-color: #ec489a; }
+        .status-opportunity .project-status { background: rgba(236,72,153,0.2); color: #f472b6; }
+        .footer {
+            text-align: center;
+            font-size: 0.6rem;
+            color: #4b5563;
+            margin-top: 24px;
+        }
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2,1fr); }
+            .charts-row { grid-template-columns: 1fr; }
+            body { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <h1>Цифровая логистика Приморского края</h1>
+        <p>Инвестиционный анализ: экономика · транспорт · рынки · проекты</p>
+    </div>
+
+    <!-- KPI строка 1 -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Валовой региональный продукт (2024)</div>
+            <div class="kpi-value">2 135 млрд ₽</div>
+            <div class="kpi-sub">+7,7% к 2023 году</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Инвестиции в основной капитал (2024)</div>
+            <div class="kpi-value">441 млрд ₽</div>
+            <div class="kpi-sub">+18,4% к 2023 году</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Грузооборот портов ДВ (2024)</div>
+            <div class="kpi-value">236,5 млн т</div>
+            <div class="kpi-sub">Приморье — 65%</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Порт Восточный (2024)</div>
+            <div class="kpi-value">87,7 млн т</div>
+            <div class="kpi-sub">Крупнейший порт</div>
+        </div>
+    </div>
+
+    <!-- KPI строка 2 -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Рынок ЭДО РФ (2024)</div>
+            <div class="kpi-value">95 млрд ₽</div>
+            <div class="kpi-sub">+61% за 2020–2024</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">WMS рынок РФ (2024)</div>
+            <div class="kpi-value">6,0–7,2 млрд ₽</div>
+            <div class="kpi-sub">оценка TAdviser</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Электронные перевозочные документы</div>
+            <div class="kpi-value">30 млн+</div>
+            <div class="kpi-sub">+100% за 2025 год</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Обязательный ЭДО</div>
+            <div class="kpi-value">с 01.09.2026</div>
+            <div class="kpi-sub">нормативный драйвер</div>
+        </div>
+    </div>
+
+    <!-- Графики: только нужные -->
+    <div class="charts-row">
+        <div class="chart-card">
+            <h3>Динамика ВРП и инвестиций Приморского края</h3>
+            <canvas id="vrpInvestChart"></canvas>
+            <div class="chart-note">2000→2024: ВРП вырос в 34 раза, инвестиции — в 60 раз.</div>
+        </div>
+        <div class="chart-card">
+            <h3>Грузооборот портов Приморья (2024)</h3>
+            <canvas id="portsChart"></canvas>
+            <div class="chart-note">Восточный в 2,3 раза крупнее Владивостока.</div>
+        </div>
+    </div>
+
+    <div class="charts-row">
+        <div class="chart-card">
+            <h3>Сравнение эффективности логистики</h3>
+            <canvas id="efficiencyChart"></canvas>
+            <div class="chart-note">Цифровая логистика: издержки ↓25%, документооборот ↑ в 5 раз.</div>
+        </div>
+        <div class="chart-card">
+            <h3>Прогноз роста рынка цифровой логистики</h3>
+            <canvas id="forecastChart"></canvas>
+            <div class="chart-note">2032 год — 7,8 трлн руб. CAGR 20,3%.</div>
+        </div>
+    </div>
+
+    <!-- КАРТА -->
+    <div class="map-card">
+        <h3><i class="fas fa-map-marker-alt" style="color:#f97316;"></i> Инвестиционные проекты и портовая инфраструктура</h3>
+        <div id="map"></div>
+        <div class="chart-note" style="margin-top: 12px;">Нажмите на маркер — подробности о проекте или порте.</div>
+    </div>
+
+    <!-- Инвестиционные проекты (карточки) -->
+    <div class="projects-section">
+        <div class="projects-header">
+            <h3>Инвестиционные проекты</h3>
+        </div>
+        <div class="projects-grid">
+            <div class="project-card status-pilot">
+                <div class="project-status">Пилот</div>
+                <div class="project-name">Цифровой двойник Хасанского узла</div>
+                <div class="project-location">Хасанский район</div>
+                <div class="project-investment">Инвестиции: н/д</div>
+                <div class="project-effect">Эффект: снижение издержек 18–30%</div>
+            </div>
+            <div class="project-card status-active">
+                <div class="project-status">Действует</div>
+                <div class="project-name">Логистический центр Wildberries</div>
+                <div class="project-location">Владивосток</div>
+                <div class="project-investment">Инвестиции: 9,8 млрд ₽</div>
+                <div class="project-effect">77 тыс. м², 1,5 млн ед/сутки</div>
+            </div>
+            <div class="project-card status-building">
+                <div class="project-status">Строится</div>
+                <div class="project-name">Трансграничный хаб «Бай Чат»</div>
+                <div class="project-location">Уссурийск (СПВ)</div>
+                <div class="project-investment">Инвестиции: 14,8 млн ₽</div>
+                <div class="project-effect">16 т/сутки, цифровое таможенное оформление</div>
+            </div>
+            <div class="project-card status-mandatory">
+                <div class="project-status">С 2026 года</div>
+                <div class="project-name">Обязательный ЭДО для перевозчиков</div>
+                <div class="project-location">Приморский край</div>
+                <div class="project-investment">Рынок РФ: ~25 млрд ₽</div>
+                <div class="project-effect">Ускорение документооборота в 5–10 раз</div>
+            </div>
+            <div class="project-card status-opportunity">
+                <div class="project-status">Свободная ниша</div>
+                <div class="project-name">WMS/TMS для малых перевозчиков</div>
+                <div class="project-location">Приморский край</div>
+                <div class="project-investment">SaaS от 500 тыс. ₽</div>
+                <div class="project-effect">Снижение издержек 20–30%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Источники: Росстат, Приморскстат, АСОП, BusinesStat, TAdviser, Минтранс РФ.
+    </div>
+</div>
+
+<script>
+    // 1. ВРП и инвестиции
+    new Chart(document.getElementById('vrpInvestChart'), {
+        type: 'line',
+        data: {
+            labels: ['2000', '2005', '2010', '2015', '2020', '2021', '2022', '2023', '2024'],
+            datasets: [
+                { label: 'ВРП, млрд ₽', data: [62, 187, 471, 718, 1137, 1387, 1606, 1910, 2135], borderColor: '#4ade80', borderWidth: 3, fill: false, tension: 0.2 },
+                { label: 'Инвестиции, млрд ₽', data: [7, 28, 208, 139, 229, 253, 321, 404, 441], borderColor: '#3b82f6', borderWidth: 3, fill: false, tension: 0.2 }
+            ]
+        }
+    });
+
+    // 2. Порты
+    new Chart(document.getElementById('portsChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Порт Восточный', 'Порт Владивосток', 'Порт Находка'],
+            datasets: [{ label: 'Грузооборот, млн т', data: [87.7, 37.4, 28.7], backgroundColor: '#f97316', borderRadius: 8 }]
+        }
+    });
+
+    // 3. Эффективность цифровой логистики
+    new Chart(document.getElementById('efficiencyChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Издержки', 'Документооборот', 'Прозрачность', 'Доставка'],
+            datasets: [
+                { label: 'Традиционная логистика', data: [100, 100, 100, 100], backgroundColor: '#6b7280', borderRadius: 8 },
+                { label: 'Цифровая логистика', data: [75, 18, 95, 82], backgroundColor: '#22c55e', borderRadius: 8 }
+            ]
+        }
+    });
+
+    // 4. Прогноз рынка
+    new Chart(document.getElementById('forecastChart'), {
+        type: 'line',
+        data: {
+            labels: ['2023', '2025', '2027', '2029', '2032'],
+            datasets: [{ label: 'Рынок цифровой логистики, млрд ₽', data: [2360, 3200, 4300, 5700, 7800], borderColor: '#a855f7', borderWidth: 3, fill: false }]
+        }
+    });
+
+    // КАРТА 2GIS
+    function init2GISMap() {
+        if (typeof DG !== 'undefined') {
+            const map = DG.map('map', { center: [44.0, 132.5], zoom: 8, zoomControl: true });
+            DG.marker([42.43, 130.64]).addTo(map).bindPopup('<b>Хасанский узел</b><br>Цифровой двойник<br>↓ издержки 18–30%');
+            DG.marker([43.115, 131.885]).addTo(map).bindPopup('<b>Владивосток</b><br>Wildberries: 9,8 млрд ₽<br>77 000 м²');
+            DG.marker([43.797, 131.952]).addTo(map).bindPopup('<b>Уссурийск</b><br>Хаб «Бай Чат»<br>16 т/сутки');
+            DG.marker([42.74, 133.07]).addTo(map).bindPopup('<b>Порт Восточный</b><br>87,7 млн т');
+            DG.marker([43.129, 131.931]).addTo(map).bindPopup('<b>Владивосток</b><br>Центр цифровой логистики');
+        } else {
+            document.getElementById('map').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;"><p>Загрузка карты...</p></div>';
+        }
+    }
+    const script = document.createElement('script');
+    script.src = 'https://maps.api.2gis.ru/2.0/loader.js?pkg=full';
+    script.onload = () => { if (typeof DG !== 'undefined') DG.then(init2GISMap); else setTimeout(() => init2GISMap(), 800); };
+    script.onerror = () => { document.getElementById('map').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;"><p>Проверьте интернет</p></div>'; };
+    document.head.appendChild(script);
+</script>
+</body>
+</html>
